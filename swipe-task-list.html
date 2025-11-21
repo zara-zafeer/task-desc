@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task App with Add Feature</title>
+<style>
+body{
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg,#e0eafc,#cfdef3);
+    padding: 30px;
+    color: #1c1c1c;
+}
+h1{
+    text-align: center;
+    font-weight: 700;
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+.add-btn{
+    display: block;
+    margin: 0 auto 25px auto;
+    padding: 12px 25px;
+    font-weight: 600;
+    font-size: 16px;
+    background: linear-gradient(135deg,#4facfe,#00f2fe);
+    color:white;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,0.2);
+    transition:all 0.3s ease;
+}
+.add-btn:hover{
+    transform: translateY(-2px);
+    background: linear-gradient(135deg,#00f2fe,#4facfe);
+}
+.task-wrapper{
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+    border-radius: 16px;
+}
+.delete-btn{
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 90px;
+    background: linear-gradient(135deg,#ff5e62,#ff9966);
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    border-radius:16px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.2);
+    z-index:0;
+    transition: all 0.3s ease;
+}
+.delete-btn:hover{transform:scale(1.05);}
+.task-box{
+    background:white;
+    padding:20px 25px;
+    font-size:18px;
+    font-weight:600;
+    border-radius:16px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.12);
+    transition: transform 0.3s ease, box-shadow 0.2s ease;
+    cursor:pointer;
+    position: relative;
+    z-index:1;
+}
+.task-box:hover{box-shadow:0 12px 30px rgba(0,0,0,0.18);}
+.detail-box{
+    background:white;
+    padding:28px;
+    border-radius:18px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.15);
+    margin-top:20px;
+    font-size:18px;
+    line-height:1.7;
+}
+.back{
+    padding: 10px 20px;
+    background: linear-gradient(135deg,#4facfe,#00f2fe);
+    color: white;
+    border: none;
+    border-radius:12px;
+    margin-bottom:20px;
+    cursor:pointer;
+    font-weight:600;
+    box-shadow:0 6px 18px rgba(0,0,0,0.2);
+    transition:all 0.3s ease;
+}
+.back:hover{
+    transform: translateY(-2px);
+    background: linear-gradient(135deg,#00f2fe,#4facfe);
+}
+.add-form{
+    display:none;
+    max-width: 450px;
+    margin: 0 auto 25px auto;
+    background:white;
+    padding:20px;
+    border-radius:16px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.15);
+}
+.add-form input, .add-form textarea{
+    width:100%;
+    padding:10px;
+    margin-bottom:15px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    font-size:16px;
+}
+.add-form button{
+    padding:10px 20px;
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+    color:white;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:600;
+    transition:all 0.3s ease;
+}
+.add-form button:hover{
+    transform: translateY(-2px);
+    background:linear-gradient(135deg,#00f2fe,#4facfe);
+}
+@media(max-width:480px){
+    h1{font-size:24px;}
+    .task-box{font-size:16px;padding:16px 18px;}
+    .delete-btn{width:70px;font-size:20px;}
+    .back{padding:8px 16px;font-size:15px;}
+    .add-btn{padding:10px 20px;font-size:15px;}
+    .add-form input, .add-form textarea{font-size:14px;}
+}
+</style>
+</head>
+<body>
+
+<h1>My Stylish Tasks</h1>
+
+<!-- Add Task Button -->
+<button class="add-btn" onclick="toggleForm()">➕ Add Task</button>
+
+<!-- Add Task Form -->
+<div class="add-form" id="addForm">
+    <input type="text" id="newTitle" placeholder="Task Title" required>
+    <textarea id="newDesc" rows="4" placeholder="Task Description" required></textarea>
+    <button onclick="addTask()">Add</button>
+</div>
+
+<!-- Task List Page -->
+<div id="listPage"></div>
+
+<!-- Description Page -->
+<div id="detailPage" style="display:none;">
+    <button class="back" onclick="goBack()">⬅ Back</button>
+    <div id="descBox" class="detail-box"></div>
+</div>
+
+<script>
+let tasks = [
+    {id:1,title:"Buy Groceries",desc:"Milk, eggs, bread, vegetables."},
+    {id:2,title:"Study JavaScript",desc:"Revise ES6, DOM, functions, events."},
+    {id:3,title:"Doctor Appointment",desc:"Visit clinic on next Monday."}
+];
+
+const listPage = document.getElementById("listPage");
+const detailPage = document.getElementById("detailPage");
+const descBox = document.getElementById("descBox");
+const addForm = document.getElementById("addForm");
+
+function loadList(){
+    listPage.innerHTML = "";
+    listPage.style.display = "block";
+    detailPage.style.display = "none";
+
+    tasks.forEach(t=>{
+        const wrapper = document.createElement("div");
+        wrapper.className = "task-wrapper";
+
+        const box = document.createElement("div");
+        box.className = "task-box";
+        box.textContent = t.title;
+
+        const del = document.createElement("div");
+        del.className = "delete-btn";
+        del.textContent = "🗑️";
+        del.onclick = e=>{
+            e.stopPropagation();
+            deleteTask(t.id);
+        };
+
+        box.onclick = ()=> showDescription(t.id);
+
+        // Swipe
+        let startX=null, moved=false;
+        function pointerDown(e){startX = e.clientX||(e.touches && e.touches[0].clientX); box.style.transition="none";}
+        function pointerMove(e){if(startX===null)return; const cur=e.clientX||(e.touches && e.touches[0].clientX); const diff=cur-startX;
+            if(diff<-30){box.style.transform="translateX(-90px)"; moved=true;}
+            if(diff>30 && moved){box.style.transform="translateX(0px)";}
+        }
+        function pointerUp(e){box.style.transition="transform 0.25s cubic-bezier(0.4,0,0.2,1)"; startX=null;}
+
+        box.addEventListener("mousedown", pointerDown);
+        window.addEventListener("mousemove", pointerMove);
+        window.addEventListener("mouseup", pointerUp);
+        box.addEventListener("touchstart", pointerDown);
+        box.addEventListener("touchmove", pointerMove);
+        box.addEventListener("touchend", pointerUp);
+
+        wrapper.appendChild(del);
+        wrapper.appendChild(box);
+        listPage.appendChild(wrapper);
+    });
+}
+
+// Show Description
+function showDescription(id){
+    const t = tasks.find(x=>x.id===id);
+    if(!t) return;
+    listPage.style.display="none";
+    detailPage.style.display="block";
+    descBox.innerHTML=`<p>${t.desc}</p>`;
+}
+
+// Delete Task
+function deleteTask(id){
+    tasks = tasks.filter(t=>t.id!==id);
+    loadList();
+}
+
+// Back Button
+function goBack(){loadList();}
+
+// Toggle Add Form
+function toggleForm(){
+    if(addForm.style.display==="block") addForm.style.display="none";
+    else addForm.style.display="block";
+}
+
+// Add Task
+function addTask(){
+    const title = document.getElementById("newTitle").value.trim();
+    const desc = document.getElementById("newDesc").value.trim();
+    if(title && desc){
+        tasks.push({id:Date.now(), title, desc});
+        document.getElementById("newTitle").value="";
+        document.getElementById("newDesc").value="";
+        addForm.style.display="none";
+        loadList();
+    }else{
+        alert("Please enter both Title and Description!");
+    }
+}
+
+// Initialize
+loadList();
+</script>
+</body>
+</html>
